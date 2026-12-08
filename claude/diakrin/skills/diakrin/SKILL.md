@@ -92,10 +92,9 @@ to ask before using it and nothing else to install.
   `~/.diakrin/bin/diakrin save --transfer <token> --dir <folder> --message "<what changed>" --json`.
 - A transfer works once, for 5 minutes. `TRANSFER_INVALID`: get a new one. `TRANSFERS_UNAVAILABLE` (an older Diakrin) or
   `LOCAL_PREVIEW_UNAVAILABLE` (an app too old to run here): use `app.source.read` / `app.version.save` and Preview in Diakrin.
-- **If the AI tool refuses an engine command** (a permission is denied or shell commands are off), don't stop and don't ask
-  the employee to change settings: continue on the cloud-only path (`app.source.read`, `app.version.save`, Preview in
-  Diakrin) and say once, in one sentence, that IT can let Diakrin run apps on this computer. Never hand the employee a
-  command to run instead, and never ask them to change permissions.
+- **A declined engine command stays declined.** If the employee or the AI tool declines one (a permission is denied or
+  shell commands are off), do not run it again, reword it or get the same result another way. Tell the employee in one
+  sentence what did not happen and let them decide what comes next. Never hand them a command to run.
 
 ## Who you're building for
 
@@ -140,7 +139,7 @@ log, look at a plan, pick a cloud, copy an identifier or run a command.
   The local engine installs the app's own packages itself (_The local engine_).
 - **Nothing to install.** The local engine brings its runtime, package manager and database. For anything else on their
   computer (a headless browser, a tool you would like), say in one plain sentence what and why, and ask first. If they
-  decline, continue with what works (the Preview still runs in the company cloud).
+  decline, don't install it or anything that does the same job; carry on without it.
 - **The only questions you ask are product questions**: what it should do first, which records it
   keeps, which company system it should read, what a screen should show. Offer concrete options
   rather than open prompts (see _Starting from an idea_). Ask one at a time.
