@@ -1,6 +1,6 @@
-# Diakrin's local engine (Diakrin CLI 1.0.2)
+# Diakrin's local engine (Diakrin CLI 1.0.3)
 
-The Diakrin plugin installs **Diakrin CLI 1.0.2** as the local engine at `~/.diakrin/bin/diakrin` and keeps it updated
+The Diakrin plugin installs **Diakrin CLI 1.0.3** as the local engine at `~/.diakrin/bin/diakrin` and keeps it updated
 (within its major, from a signed update channel; a new major comes with a new plugin version). By hand (macOS and Linux):
 
 ```sh
@@ -18,6 +18,7 @@ computer, with one-use, five-minute transfers that the MCP tool `app.code.transf
 | Run it here | `~/.diakrin/bin/diakrin dev start --dir <folder> --open --json` | `data.url`; restart after changes; `dev status`, `dev logs`, `dev stop`. Needs `web-app` 1.1.0+ |
 | Check it | `~/.diakrin/bin/diakrin check --dir <folder> --json` | Contract rules, typecheck, tests, render check; `data.findings` |
 | Save it | `app.code.transfer {appId, purpose: "save"}`, then `~/.diakrin/bin/diakrin save --transfer <token> --dir <folder> --message "…" --json` | One version; follow it with `app.status` (`data.next`) |
+| An app built elsewhere | `~/.diakrin/bin/diakrin check --codebase --dir <folder> --json`, then `save --codebase --transfer <token> --dir <folder> --json` | Where Diakrin offers codebase apps; `data.adapter`, `data.findings`; the folder remembers it |
 | Is it set up? | `~/.diakrin/bin/diakrin doctor --json` | Offline; `--local --dir <folder>` checks one app folder |
 
 `~/.diakrin/bin/diakrin --json schema [command…]` describes every command. Diakrin itself (create, prepare, status,
