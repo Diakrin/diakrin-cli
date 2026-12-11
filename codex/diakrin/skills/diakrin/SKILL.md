@@ -307,6 +307,56 @@ Ship progress:
 - [ ] Preview link handed over with one concrete thing to try
 ```
 
+## Deploying an app built elsewhere
+
+Check this first, before the template. When the person already has something (an app made in Lovable, Base44 or by hand, a
+folder or a repository, an HTML file, or a chat artifact) and asks to run it in their Diakrin, deploy it as it is: do not
+rebuild it on the template. `app.contract` says whether this app takes it (`existingCode.offered`). Only some setups take such
+apps today; when it is false, or Diakrin answers `CODEBASE_NOT_OFFERED`, tell the person in one sentence that IT has not
+turned this on for their workspace, and stop. Rebuild on the template only when the check says it cannot be hosted and the
+person agrees.
+
+1. `workspace.list`, then save their request with `app.draft.create` and `app.prepare` it, as for a new app.
+2. Pull the app (`app.code.transfer` purpose `pull`, then its command with `--name "<the app's name>" --json`).
+3. In that folder, delete everything except `.diakrin/` and `.github/`, then copy the person's code in. Leave out `node_modules/`,
+   `dist/`, `.git/` and every `.env` file; never copy a key or a password into the code.
+4. `~/.diakrin/bin/diakrin check --codebase --dir <folder> --json`. A clean check is `ok: true` and `data.adapter` says how
+   Diakrin builds it: `dockerfile@1` (a root `Dockerfile`, whose app listens on 8080), `static-spa@1` (a Vite app with a
+   lockfile and a build script) or `static@1` (plain pages with an `index.html` at the top, served as they are). A check with
+   findings is `ok: false` with `error.code` `CHECK_FINDINGS` and exits 1; read `error.findings` (older engines put them in
+   `data.findings`). Fix every finding, changing only what it names, with the person's agreement:
+   - `CODEBASE_UNSUPPORTED` carries a `reason` and a `text` that says what to change: `DOCKERFILE_PORT`,
+     `VITE_LOCKFILE_MISSING`, `VITE_BUILD_SCRIPT_MISSING`, `NEEDS_BUILD` (loose `.jsx`/`.tsx` files need a Vite app),
+     `STATIC_FILE_TYPE` (a file a static site cannot serve, named in `path`), `STATIC_ENTRY_MISSING` or `NO_ENTRY`.
+   - For `static@1` pages: `INLINE_HANDLER` (move `onclick` and similar into the page's script with `addEventListener`),
+     `JAVASCRIPT_URL` (use a button with a listener) and `INLINE_TOO_MANY` (move the code into a `.js` or `.css` file).
+   - `CDN_ASSET`: the page loads a script or stylesheet from another site, which a hosted page cannot do. Its `repair.command`
+     (`diakrin vendor --dir <folder>`) copies the file into the app, pinned by its digest: say so in one sentence and run it
+     only when the person agrees. A host it cannot copy stays a finding: download that file into the folder yourself. Tailwind's browser build (`cdn.tailwindcss.com`) cannot run on a hosted page: build the CSS once into a `.css` file and link it.
+   - `data.warnings` holds `BROWSER_HOST_BLOCKED`: the page calls another site, which will not work once hosted. Tell the
+     person which part will not work; it does not block the save. Libraries that need `eval` (Vue's in-browser compiler,
+     Alpine.js) do not run on a `static@1` page; use a Vite app or a Dockerfile for them.
+5. Save with `app.code.transfer` purpose `save`, then its command with `--codebase --dir <folder> --message "<what it is>" --json`,
+   and follow it with `app.status` as for any version. The folder remembers it is a codebase: later checks and saves need no flag.
+
+**A Base44 export** (`@base44/sdk` in `package.json`) is written to run on Base44's own hosting, so it needs a small repair
+before `check`. Show the person the change in one sentence and apply it only when they agree, as with any repair:
+- In `src/api/base44Client.js`, change `serverUrl: ''` to `serverUrl: 'https://base44.app'`, so the browser calls Base44
+  directly instead of this app's own address.
+- In `src/lib/app-params.js`, give `appId` and `appBaseUrl` the values from their Base44 app as fallbacks after the
+  `import.meta.env` reads. Ask the person for the link to their app on Base44: the app id and that address are in it, and
+  neither is a secret. Diakrin's build sets no variables, so without them nothing reaches Base44 and sign-in has nowhere to go.
+- If the code imports `@/functions/`, `@/entities/` or `@/integrations/`, set `legacySDKImports: true` in `vite.config.js`.
+  Otherwise the build fails.
+Sign-in then happens on Base44, which has to send the person back to the Diakrin address; say that this is untested until
+the Preview proves it.
+
+The app runs in the company cloud with no outbound access: code that runs on its server reaches nothing outside. Code that
+runs in the browser may still call the app's own backend (a Supabase project or the Base44 service, for example). That backend
+is outside Diakrin and outside IT's controls, so never present it as part of the app: tell the person in one sentence that
+those screens depend on a service IT has not approved, and that company data belongs in Diakrin's own data or an IT-approved
+system. Before you report it ready, open the Preview and say plainly which screens work and which do not. Never claim more.
+
 ## Building on the web-app template
 
 The universal template is a web page, a JSON API, a Postgres database and company sign-in, and
@@ -744,41 +794,6 @@ Production changes only on the employee's explicit request through _Publish to P
 (retiring needs a retention review; a rollback restores the previous app version and never
 reverses database migrations) and submit only with the exact plan and approval the server
 returns. Never approve on the employee's behalf.
-
-## Deploying an app built elsewhere
-
-When the person already has an app (made in Lovable, Base44 or by hand) and asks to run it in their Diakrin, deploy it as it
-is: do not rebuild it on the template. Only some setups take such apps today; Diakrin answers `CODEBASE_NOT_OFFERED` for the
-others, and then you tell the person in one sentence that IT has not turned this on for their workspace, and stop.
-
-1. `workspace.list`, then save their request with `app.draft.create` and `app.prepare` it, as for a new app.
-2. Pull the app (`app.code.transfer` purpose `pull`, then its command with `--name "<the app's name>" --json`).
-3. In that folder, delete everything except `.diakrin/` and `.github/`, then copy the person's code in. Leave out `node_modules/`,
-   `dist/`, `.git/` and every `.env` file; never copy a key or a password into the code.
-4. `~/.diakrin/bin/diakrin check --codebase --dir <folder> --json`. `data.adapter` says how Diakrin builds it: `dockerfile@1` (a
-   root `Dockerfile`, whose app listens on 8080) or `static-spa@1` (a Vite app with a lockfile and a build script). Fix every
-   finding in `data.findings`: `CODEBASE_UNSUPPORTED` means neither applies; tell the person in one sentence what the app
-   needs and change only that, with their agreement.
-5. Save with `app.code.transfer` purpose `save`, then its command with `--codebase --dir <folder> --message "<what it is>" --json`,
-   and follow it with `app.status` as for any version. The folder remembers it is a codebase: later checks and saves need no flag.
-
-**A Base44 export** (`@base44/sdk` in `package.json`) is written to run on Base44's own hosting, so it needs a small repair
-before `check`. Show the person the change in one sentence and apply it only when they agree, as with any repair:
-- In `src/api/base44Client.js`, change `serverUrl: ''` to `serverUrl: 'https://base44.app'`, so the browser calls Base44
-  directly instead of this app's own address.
-- In `src/lib/app-params.js`, give `appId` and `appBaseUrl` the values from their Base44 app as fallbacks after the
-  `import.meta.env` reads. Ask the person for the link to their app on Base44: the app id and that address are in it, and
-  neither is a secret. Diakrin's build sets no variables, so without them nothing reaches Base44 and sign-in has nowhere to go.
-- If the code imports `@/functions/`, `@/entities/` or `@/integrations/`, set `legacySDKImports: true` in `vite.config.js`.
-  Otherwise the build fails.
-Sign-in then happens on Base44, which has to send the person back to the Diakrin address; say that this is untested until
-the Preview proves it.
-
-The app runs in the company cloud with no outbound access: code that runs on its server reaches nothing outside. Code that
-runs in the browser may still call the app's own backend (a Supabase project or the Base44 service, for example). That backend
-is outside Diakrin and outside IT's controls, so never present it as part of the app: tell the person in one sentence that
-those screens depend on a service IT has not approved, and that company data belongs in Diakrin's own data or an IT-approved
-system. Before you report it ready, open the Preview and say plainly which screens work and which do not. Never claim more.
 
 ## Publish to Production
 

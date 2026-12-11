@@ -16,9 +16,10 @@ computer, with one-use, five-minute transfers that the MCP tool `app.code.transf
 |---|---|---|
 | Get the code | `app.code.transfer {appId, purpose: "pull"}`, then `~/.diakrin/bin/diakrin pull --transfer <token> --name "<app name>" --json` | Folder `./<name in plain words>` (`data.folder`); in a folder of the same app, Diakrin's changes come in and local ones stay |
 | Run it here | `~/.diakrin/bin/diakrin dev start --dir <folder> --open --json` | `data.url`; restart after changes; `dev status`, `dev logs`, `dev stop`. Needs `web-app` 1.1.0+ |
-| Check it | `~/.diakrin/bin/diakrin check --dir <folder> --json` | Contract rules, typecheck, tests, render check; `data.findings` |
+| Check it | `~/.diakrin/bin/diakrin check --dir <folder> --json` | Contract rules, typecheck, tests, render check. Clean: `ok: true`. Findings: `ok: false`, `CHECK_FINDINGS`, exit 1, `error.findings` (older engines: `data.findings`) |
 | Save it | `app.code.transfer {appId, purpose: "save"}`, then `~/.diakrin/bin/diakrin save --transfer <token> --dir <folder> --message "…" --json` | One version; follow it with `app.status` (`data.next`) |
-| An app built elsewhere | `~/.diakrin/bin/diakrin check --codebase --dir <folder> --json`, then `save --codebase --transfer <token> --dir <folder> --json` | Where Diakrin offers codebase apps; `data.adapter`, `data.findings`; the folder remembers it |
+| An app built elsewhere | `~/.diakrin/bin/diakrin check --codebase --dir <folder> --json`, then `save --codebase --transfer <token> --dir <folder> --json` | Where Diakrin offers codebase apps (`app.contract` `existingCode`): a root Dockerfile on 8080, a Vite app, or plain pages (`static@1`). `data.adapter`; findings in `error.findings`, `CODEBASE_UNSUPPORTED` with a `reason` and `text`; `data.warnings`; the folder remembers it |
+| Copy CDN scripts into a static app | `~/.diakrin/bin/diakrin vendor --dir <folder> --json` | The `CDN_ASSET` repair, only after the person agrees: pins each file by `sha384` in `vendor/lock.json` |
 | Is it set up? | `~/.diakrin/bin/diakrin doctor --json` | Offline; `--local --dir <folder>` checks one app folder |
 
 `~/.diakrin/bin/diakrin --json schema [command…]` describes every command. Diakrin itself (create, prepare, status,
