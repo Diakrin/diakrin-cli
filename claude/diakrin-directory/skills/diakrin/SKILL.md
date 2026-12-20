@@ -333,6 +333,9 @@ person agrees.
    - `CDN_ASSET`: the page loads a script or stylesheet from another site, which a hosted page cannot do. Its `repair.command`
      (`diakrin vendor --dir <folder>`) copies the file into the app, pinned by its digest: say so in one sentence and run it
      only when the person agrees. A host it cannot copy stays a finding: download that file into the folder yourself. Tailwind's browser build (`cdn.tailwindcss.com`) cannot run on a hosted page: build the CSS once into a `.css` file and link it.
+   - A server app that stores data in Postgres needs a root `diakrin.json` with
+     `{"resources":{"database":{"engine":"postgres"}}}`; it then gets its own database and reads `DATABASE_URL` (password in
+     `PGPASSWORD`). `data.database` is `postgres` when the check sees it; a `MANIFEST_INVALID` warning means it declares none. The URL carries no password: never write one into a file or a log.
    - `data.warnings` holds `BROWSER_HOST_BLOCKED`: the page calls another site, which will not work once hosted. Tell the
      person which part will not work; it does not block the save. Libraries that need `eval` (Vue's in-browser compiler,
      Alpine.js) do not run on a `static@1` page; use a Vite app or a Dockerfile for them.
