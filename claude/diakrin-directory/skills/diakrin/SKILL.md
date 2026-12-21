@@ -327,7 +327,9 @@ person agrees.
    `data.findings`). Fix every finding, changing only what it names, with the person's agreement:
    - `CODEBASE_UNSUPPORTED` carries a `reason` and a `text` that says what to change: `DOCKERFILE_PORT`,
      `VITE_LOCKFILE_MISSING`, `VITE_BUILD_SCRIPT_MISSING`, `NEEDS_BUILD` (loose `.jsx`/`.tsx` files need a Vite app),
-     `STATIC_FILE_TYPE` (a file a static site cannot serve, named in `path`), `STATIC_ENTRY_MISSING` or `NO_ENTRY`.
+     `STATIC_FILE_TYPE` (a file a static site cannot serve, named in `path`), `STATIC_ENTRY_MISSING`, `NO_ENTRY` or
+     `SERVER_APP` (a server-rendered or server app, such as Next.js, TanStack Start, Remix, SvelteKit, Nuxt or Express: it
+     needs a root `Dockerfile` on 8080, never a static adapter).
    - For `static@1` pages: `INLINE_HANDLER` (move `onclick` and similar into the page's script with `addEventListener`),
      `JAVASCRIPT_URL` (use a button with a listener) and `INLINE_TOO_MANY` (move the code into a `.js` or `.css` file).
    - `CDN_ASSET`: the page loads a script or stylesheet from another site, which a hosted page cannot do. Its `repair.command`
@@ -339,6 +341,19 @@ person agrees.
    - `data.warnings` holds `BROWSER_HOST_BLOCKED`: the page calls another site, which will not work once hosted. Tell the
      person which part will not work; it does not block the save. Libraries that need `eval` (Vue's in-browser compiler,
      Alpine.js) do not run on a `static@1` page; use a Vite app or a Dockerfile for them.
+   - **A `Dockerfile` you write or keep** must pass Diakrin's vulnerability scan, which fails an image with fixable high or
+     critical findings. Write it so the first build passes:
+     - Start from a current base pinned by digest: `node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202`
+       for Node (Next.js included), `python:3.13.18-slim@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534`
+       for Python. Never `latest`, never an unpinned tag, never an older digest copied from elsewhere.
+     - In the final stage, before `USER`, upgrade the OS packages:
+       `RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*`.
+     - Install dependencies and build in an earlier stage, then drop the package manager from the final stage. Node:
+       `RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack`,
+       and start with `node` (Next.js: `CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "8080"]`), not `npm start`.
+       Python: after `pip install --no-cache-dir -r requirements.txt`, `RUN python -m pip uninstall -y pip setuptools wheel`.
+     - Run as a non-root user (`USER node` for Node, `USER 10001` for Python), listen on 8080 and `EXPOSE 8080`.
+     If the build still fails its scan, the version's finding names the package and the line to add; apply it and save again.
 5. Save with `app.code.transfer` purpose `save`, then its command with `--codebase --dir <folder> --message "<what it is>" --json`,
    and follow it with `app.status` as for any version. The folder remembers it is a codebase: later checks and saves need no flag.
 
