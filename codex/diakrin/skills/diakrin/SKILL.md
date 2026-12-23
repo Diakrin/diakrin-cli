@@ -338,6 +338,7 @@ person agrees.
    - A server app that stores data in Postgres needs a root `diakrin.json` with
      `{"resources":{"database":{"engine":"postgres"}}}`; it then gets its own database and reads `DATABASE_URL` (password in
      `PGPASSWORD`). `data.database` is `postgres` when the check sees it; a `MANIFEST_INVALID` warning means it declares none. The URL carries no password: never write one into a file or a log.
+     A `DATABASE_POOL_SIZE` warning (it does not block the save) carries the numbers: Budget 4 database connections total per container across all processes, pools, and overflow. Across all old and new containers, stay within the role's 10-connection limit: an update runs the old and the new version side by side, so people see errors otherwise (with one process: node-postgres max: 4, SQLAlchemy pool_size=4 and max_overflow=0).
    - `data.warnings` holds `BROWSER_HOST_BLOCKED`: the page calls another site, which will not work once hosted. Tell the
      person which part will not work; it does not block the save. Libraries that need `eval` (Vue's in-browser compiler,
      Alpine.js) do not run on a `static@1` page; use a Vite app or a Dockerfile for them.
@@ -353,6 +354,10 @@ person agrees.
        and start with `node` (Next.js: `CMD ["node", "node_modules/next/dist/bin/next", "start", "-p", "8080"]`), not `npm start`.
        Python: after `pip install --no-cache-dir -r requirements.txt`, `RUN python -m pip uninstall -y pip setuptools wheel`.
      - Run as a non-root user (`USER node` for Node, `USER 10001` for Python), listen on 8080 and `EXPOSE 8080`.
+     - Temporary, until #3369 is fixed: if the app writes scratch files, its Dockerfile declares VOLUME ["/tmp"] before USER
+       and the app writes them only under /tmp, because the rest of the filesystem is read-only. /tmp is wiped on every
+       restart and every new version, so never keep data there: data that must last goes in the app's own database, declared
+       in its root diakrin.json. An app that writes no files needs no change.
      If the build still fails its scan, the version's finding names the package and the line to add; apply it and save again.
 5. Save with `app.code.transfer` purpose `save`, then its command with `--codebase --dir <folder> --message "<what it is>" --json`,
    and follow it with `app.status` as for any version. The folder remembers it is a codebase: later checks and saves need no flag.
