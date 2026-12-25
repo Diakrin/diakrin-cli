@@ -59,12 +59,16 @@ The public plugin connects to Diakrin's cloud, so use the **connector only** ste
 
 AI Trail is the person's choice, asked once for each tool.
 
-1. Call `onboarding.status` and read the `trail` of the tool you just connected. Only when its state is `ask`, go on. For any other state (`on`, `not-now`, `set-by-it`, `org-off`, `not-available`), say it in one line, with what it still waits for (`waitingFor`), and leave the question out.
+1. Call `onboarding.status` and read the `trail` of the tool you just connected. Only when its state is `ask`, go on. For any other state (`on`, `not-now`, `set-by-it`, `org-off`, `not-available`), say its `words`, and leave the question out.
 2. Say what it covers, using the `words` in its `trail`. Ask whether to turn it on for this tool, and wait for the answer.
 3. Record that answer with `ai_trail.choice`: `tool` (for Codex, `codex`) and `choice` (`on`, `not-now` or `off`).
-4. Say its `reply`. For Codex and Claude Code, IT has to set up the recording, so a yes is not on yet: show the message for IT so the person can copy it.
+4. Say its `reply`, then its `nextStep`. When a message for IT comes with it, show the message so the person can copy it.
 
 If `onboarding.status` or `ai_trail.choice` is missing, leave this part out and say that this setup did not change what is recorded: IT decides that.
+
+## Checks on this computer (Claude Code)
+
+This edition of the plugin has no checks on this computer. If the person asks for them, say that the full Diakrin plugin in Claude Code has them, and that IT can add the full Diakrin plugin (https://diakrin.com/docs/connect-claude). Don't connect this computer from here.
 
 ## Finish
 

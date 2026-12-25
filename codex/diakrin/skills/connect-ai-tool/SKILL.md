@@ -59,12 +59,25 @@ The public plugin connects to Diakrin's cloud, so use the **connector only** ste
 
 AI Trail is the person's choice, asked once for each tool.
 
-1. Call `onboarding.status` and read the `trail` of the tool you just connected. Only when its state is `ask`, go on. For any other state (`on`, `not-now`, `set-by-it`, `org-off`, `not-available`), say it in one line, with what it still waits for (`waitingFor`), and leave the question out.
+1. Call `onboarding.status` and read the `trail` of the tool you just connected. Only when its state is `ask`, go on. For any other state (`on`, `not-now`, `set-by-it`, `org-off`, `not-available`), say its `words`, and leave the question out.
 2. Say what it covers, using the `words` in its `trail`. Ask whether to turn it on for this tool, and wait for the answer.
 3. Record that answer with `ai_trail.choice`: `tool` (for Codex, `codex`) and `choice` (`on`, `not-now` or `off`).
-4. Say its `reply`. For Codex and Claude Code, IT has to set up the recording, so a yes is not on yet: show the message for IT so the person can copy it.
+4. Say its `reply`, then its `nextStep`. When a message for IT comes with it, show the message so the person can copy it.
 
 If `onboarding.status` or `ai_trail.choice` is missing, leave this part out and say that this setup did not change what is recorded: IT decides that.
+
+## Checks on this computer (Claude Code)
+
+With the full Diakrin plugin in Claude Code, Diakrin can also check every action on this computer, and stop a message with a password. It is off until the person connects the computer. Offer it only when they ask for it or `nextStep` names it.
+
+This works only in Claude Code with the full plugin. In any other tool, say that the checks on this computer don't cover it, and don't run these commands.
+
+Before you start, say what it means: Diakrin gets the kind of each action, never the text, commands or file names, and records it under the person's name for their company. It also gets this computer's name. The plugin's README, under Computer checks, has the full list.
+
+1. `~/.diakrin/bin/diakrin connect` prints a code and a link, and waits up to 10 minutes.
+2. The person opens the link, signs in, checks that the code is the same, and selects **Connect**. Only the person does this step.
+
+`~/.diakrin/bin/diakrin connect --status` shows the connection. `~/.diakrin/bin/diakrin disconnect` ends it; the person decides that.
 
 ## Finish
 

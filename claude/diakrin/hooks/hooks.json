@@ -22,6 +22,50 @@
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/engine/claude-code-approve.sh\""
           }
         ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/engine/claude-code-assess.sh\" pre-tool --when-connected"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/engine/claude-code-assess.sh\" post-tool --when-connected"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/engine/claude-code-assess.sh\" session-end --when-connected"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/engine/claude-code-assess.sh\" user-prompt --when-connected"
+          }
+        ]
       }
     ]
   }
